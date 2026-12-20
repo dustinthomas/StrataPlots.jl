@@ -12,9 +12,15 @@ export resolve_color,
        build_reference_workload,
        update_reference_signal!,
        render_reference_drawlist!,
-       rasterize_reference!
+       rasterize_reference!,
+       ViewMode, VIEW_FIT, VIEW_MANUAL, VIEW_FOLLOW,
+       AxisLimits, LayerData, TraceHandle, RuleHandle, AxisHandle, FigureHandle, PlotSession,
+       viewer, figure!, axis!, lines!, hline!, vline!, update!, plot,
+       limits, set_limits!, reset_limits!, remove!, clear!, close!,
+       prepare_axis!, render_figure!
 
 include("colors.jl")
 include("reference_workload.jl")
+include("handles.jl")
 
 end # module StrataPlots
