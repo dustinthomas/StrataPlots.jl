@@ -1,0 +1,22 @@
+# Julia
+Manifest.toml
+*.jl.cov
+*.jl.*.cov
+*.jl.mem
+lcov*.info
+
+# Build & packaging outputs
+build/
+dist/
+*.tar.gz
+*.zip
+
+# Docs
+docs/build/
+docs/site/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*~
+*.swp

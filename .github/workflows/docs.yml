@@ -1,0 +1,46 @@
+name: Documentation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check docs/make.jl
+        id: check
+        run: |
+          if [ -f docs/make.jl ]; then
+            echo "has_docs=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_docs=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: julia-actions/setup-julia@v2
+        if: steps.check.outputs.has_docs == 'true'
+        with:
+          version: '1.12'
+
+      - name: Build documentation
+        if: steps.check.outputs.has_docs == 'true'
+        run: |
+          julia --startup-file=no --project=docs -e '
+            using Pkg
+            Pkg.develop(PackageSpec(path=pwd()))
+            Pkg.instantiate()
+          '
+          julia --startup-file=no --project=docs docs/make.jl
+
+      - name: Docs placeholder notice
+        if: steps.check.outputs.has_docs == 'false'
+        run: echo "No docs/make.jl yet; skipping Documenter build."

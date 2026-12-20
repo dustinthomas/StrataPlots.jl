@@ -1,0 +1,39 @@
+name: Plot Family Proposal
+description: Track implementation of a chart family from Wave A, B, or C.
+title: "[Plot Family]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: wave
+    attributes:
+      label: Roadmap Wave
+      options:
+        - Wave A
+        - Wave B
+        - Wave C
+    validations:
+      required: true
+  - type: textarea
+    id: deliverables
+    attributes:
+      label: Chart Types & Marks
+      description: List the chart types and shared marks required.
+    validations:
+      required: true
+  - type: textarea
+    id: conventions
+    attributes:
+      label: Data Conventions & Edge Cases
+      description: Units, normalization, missing/NaN values, empty/constant inputs, negative stacks, etc.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Verification Checklist
+      value: |
+        - [ ] Documented runnable example
+        - [ ] Numerical fixtures & edge-case tests
+        - [ ] Update & zoom-preservation tests
+        - [ ] PNG/CSV export verification
+        - [ ] Headless native smoke test (`0 B/frame` steady state)

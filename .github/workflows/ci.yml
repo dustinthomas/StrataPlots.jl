@@ -1,0 +1,157 @@
+name: StrataPlots CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check package layout
+        id: check
+        run: |
+          if [ -f Project.toml ]; then
+            echo "has_project=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_project=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Cache apt archives for native SDL2, FreeType, and TrueType fonts
+        if: steps.check.outputs.has_project == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/strataplots-apt-archives
+          key: ${{ runner.os }}-apt-sdl2-ft-dejavu-${{ hashFiles('.github/workflows/ci.yml') }}
+          restore-keys: |
+            ${{ runner.os }}-apt-sdl2-ft-dejavu-
+
+      - name: Install native SDL2, FreeType, and TrueType fonts
+        if: steps.check.outputs.has_project == 'true'
+        run: |
+          mkdir -p "$HOME/.cache/strataplots-apt-archives/partial"
+          sudo apt-get update
+          sudo apt-get install -y \
+            -o Dir::Cache::archives="$HOME/.cache/strataplots-apt-archives" \
+            -o APT::Keep-Downloaded-Packages="true" \
+            libsdl2-dev libfreetype6-dev fonts-dejavu-core gcc
+          sudo chown -R "$(id -u):$(id -g)" "$HOME/.cache/strataplots-apt-archives"
+
+      - uses: julia-actions/setup-julia@v2
+        if: steps.check.outputs.has_project == 'true'
+        with:
+          version: '1.12'
+
+      - name: Cache Julia depot
+        if: steps.check.outputs.has_project == 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.julia/packages
+            ~/.julia/artifacts
+            ~/.julia/compiled
+            ~/.julia/registries
+          key: ${{ runner.os }}-julia-1.12-${{ hashFiles('Project.toml', 'test/Project.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-julia-1.12-
+
+      - name: Instantiate and precompile StrataPlots
+        if: steps.check.outputs.has_project == 'true'
+        run: julia --startup-file=no --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
+
+      - name: Run test suite
+        if: steps.check.outputs.has_project == 'true'
+        run: |
+          julia --startup-file=no --project=. -e 'using Pkg; Pkg.test()'
+          if [ -x ./run.sh ]; then
+            ./run.sh test
+          fi
+
+      - name: Bootstrap notice
+        if: steps.check.outputs.has_project == 'false'
+        run: echo "No Project.toml yet; bootstrap commit verified."
+
+  crap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check package and CRAP script layout
+        id: check
+        run: |
+          if [ -f Project.toml ] && [ -f scripts/crap_score.jl ]; then
+            echo "has_crap=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_crap=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Cache apt archives for native SDL2, FreeType, and TrueType fonts
+        if: steps.check.outputs.has_crap == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/strataplots-apt-archives
+          key: ${{ runner.os }}-apt-sdl2-ft-dejavu-${{ hashFiles('.github/workflows/ci.yml') }}
+          restore-keys: |
+            ${{ runner.os }}-apt-sdl2-ft-dejavu-
+
+      - name: Install native SDL2, FreeType, and TrueType fonts
+        if: steps.check.outputs.has_crap == 'true'
+        run: |
+          mkdir -p "$HOME/.cache/strataplots-apt-archives/partial"
+          sudo apt-get update
+          sudo apt-get install -y \
+            -o Dir::Cache::archives="$HOME/.cache/strataplots-apt-archives" \
+            -o APT::Keep-Downloaded-Packages="true" \
+            libsdl2-dev libfreetype6-dev fonts-dejavu-core gcc
+          sudo chown -R "$(id -u):$(id -g)" "$HOME/.cache/strataplots-apt-archives"
+
+      - uses: julia-actions/setup-julia@v2
+        if: steps.check.outputs.has_crap == 'true'
+        with:
+          version: '1.12'
+
+      - name: Cache Julia depot
+        if: steps.check.outputs.has_crap == 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.julia/packages
+            ~/.julia/artifacts
+            ~/.julia/compiled
+            ~/.julia/registries
+          key: ${{ runner.os }}-julia-1.12-${{ hashFiles('Project.toml', 'test/Project.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-julia-1.12-
+
+      - name: Instantiate and precompile StrataPlots
+        if: steps.check.outputs.has_crap == 'true'
+        run: julia --startup-file=no --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
+
+      - name: Collect LCOV coverage (pkgimages=no)
+        if: steps.check.outputs.has_crap == 'true'
+        run: |
+          julia --startup-file=no --pkgimages=no --code-coverage=lcov.info --project=. -e '
+            using Pkg
+            Pkg.activate("test")
+            Pkg.develop(PackageSpec(path=pwd()))
+            Pkg.instantiate()
+            include("test/runtests.jl")
+          '
+
+      - name: Enforce CRAP score <= 20 across src/
+        if: steps.check.outputs.has_crap == 'true'
+        run: ./run.sh crap --strict --threshold=20 --lcov=lcov.info
+
+      - name: CRAP placeholder notice
+        if: steps.check.outputs.has_crap == 'false'
+        run: echo "No Project.toml/scripts/crap_score.jl yet; skipping CRAP gate."

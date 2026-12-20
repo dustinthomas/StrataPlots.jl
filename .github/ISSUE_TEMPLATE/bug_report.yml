@@ -1,0 +1,45 @@
+name: Bug Report
+description: Report a crash, rendering defect, allocation regression, or incorrect plot output.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Clear description of what happened vs. what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: reproducer
+    attributes:
+      label: Minimal Reproducer
+      description: Self-contained Julia snippet reproducing the issue.
+      render: julia
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: "Julia 1.12.7, Strata 1.6.x, StrataPlots 0.1.x"
+    validations:
+      required: true
+  - type: dropdown
+    id: workflow
+    attributes:
+      label: Workflow / Backend
+      options:
+        - Headless CPU rasterizer
+        - Standard Julia REPL + native viewer
+        - VS Code Julia extension
+        - Live editing (Revise)
+        - Trimmed native binary (--trim=safe)
+        - Portable packaged bundle
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: OS & Hardware
+      placeholder: "Ubuntu 24.04 x86_64, CPU model, display scale"

@@ -1,0 +1,26 @@
+name: Feature Request
+description: Propose a new capability, API improvement, or workflow enhancement.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Workflow Affected
+      description: Describe the workflow (REPL, VS Code, live edit, native deployment) and the limitation.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API / Behavior
+      description: Example code or behavior specification.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      description: How will we verify this is complete?
+    validations:
+      required: true

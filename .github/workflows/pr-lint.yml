@@ -1,0 +1,49 @@
+name: PR Lint
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: read
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate PR body references an issue
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if echo "$PR_BODY" | grep -Eqi '(Fixes|Closes|Resolves) #[0-9]+|No issue:'; then
+            echo "Issue reference found."
+          else
+            echo "::error::PR body must include 'Fixes #N' (or 'No issue: <reason>')."
+            exit 1
+          fi
+
+      - name: Guard CHANGELOG.md and Project.toml version bumps
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if echo "$PR_TITLE" | grep -Eqi '^release(\(|:)'; then
+            echo "Release PR; skipping version/CHANGELOG guard."
+            exit 0
+          fi
+          if git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -qx 'CHANGELOG.md'; then
+            echo "::warning::CHANGELOG.md was modified in a non-release PR. Prefer a 'Release note:' line in the PR body."
+          fi
+          if git diff "$BASE_SHA" "$HEAD_SHA" -- Project.toml 2>/dev/null | grep -E '^\+version\s*='; then
+            if git diff "$BASE_SHA" "$HEAD_SHA" -- Project.toml 2>/dev/null | grep -E '^\-version\s*='; then
+              echo "::error::Do not bump Project.toml version outside a release PR."
+              exit 1
+            fi
+          fi
