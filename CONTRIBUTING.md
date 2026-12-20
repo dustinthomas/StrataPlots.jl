@@ -10,7 +10,7 @@ Report security issues privately as described in [SECURITY.md](SECURITY.md). Com
 
 ## Development setup
 
-`Project.toml` sets `julia = "1.12"` and `Strata = "1.6"`. Use Julia 1.12 or newer.
+`Project.toml` sets `julia = "1.12"` and `Strata = "1.5, 1.6"`. Use Julia 1.12 or newer.
 
 On Ubuntu or Debian, install the native libraries used by Strata's test suite and standalone builds:
 

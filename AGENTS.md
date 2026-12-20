@@ -1,6 +1,6 @@
 # StrataPlots.jl (`AGENTS.md`)
 
-Companion interactive 2D plotting and native deployment package built above [Strata.jl](https://github.com/dustinthomas/Strata.jl) (`julia = "1.12"`, `Strata = "1.6"`).
+Companion interactive 2D plotting and native deployment package built above [Strata.jl](https://github.com/dustinthomas/Strata.jl) (`julia = "1.12"`, `Strata = "1.5, 1.6"`).
 
 ## Read first
 
