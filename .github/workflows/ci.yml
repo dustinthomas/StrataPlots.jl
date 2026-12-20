@@ -140,12 +140,9 @@ jobs:
       - name: Collect LCOV coverage (pkgimages=no)
         if: steps.check.outputs.has_crap == 'true'
         run: |
-          julia --startup-file=no --pkgimages=no --code-coverage=lcov.info --project=. -e '
+          julia --startup-file=no --project=. -e '
             using Pkg
-            Pkg.activate("test")
-            Pkg.develop(PackageSpec(path=pwd()))
-            Pkg.instantiate()
-            include("test/runtests.jl")
+            Pkg.test(; coverage=false, julia_args=["--pkgimages=no", "--code-coverage=" * abspath("lcov.info")])
           '
 
       - name: Enforce CRAP score <= 20 across src/
