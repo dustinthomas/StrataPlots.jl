@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check package layout
         id: check
@@ -28,7 +28,7 @@ jobs:
 
       - name: Cache apt archives for native SDL2, FreeType, and TrueType fonts
         if: steps.check.outputs.has_project == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/strataplots-apt-archives
           key: ${{ runner.os }}-apt-sdl2-ft-dejavu-${{ hashFiles('.github/workflows/ci.yml') }}
@@ -46,14 +46,14 @@ jobs:
             libsdl2-dev libfreetype6-dev fonts-dejavu-core gcc
           sudo chown -R "$(id -u):$(id -g)" "$HOME/.cache/strataplots-apt-archives"
 
-      - uses: julia-actions/setup-julia@v2
+      - uses: julia-actions/setup-julia@v3
         if: steps.check.outputs.has_project == 'true'
         with:
           version: '1.12'
 
       - name: Cache Julia depot
         if: steps.check.outputs.has_project == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.julia/packages
@@ -84,7 +84,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check package and CRAP script layout
         id: check
@@ -97,7 +97,7 @@ jobs:
 
       - name: Cache apt archives for native SDL2, FreeType, and TrueType fonts
         if: steps.check.outputs.has_crap == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/strataplots-apt-archives
           key: ${{ runner.os }}-apt-sdl2-ft-dejavu-${{ hashFiles('.github/workflows/ci.yml') }}
@@ -115,14 +115,14 @@ jobs:
             libsdl2-dev libfreetype6-dev fonts-dejavu-core gcc
           sudo chown -R "$(id -u):$(id -g)" "$HOME/.cache/strataplots-apt-archives"
 
-      - uses: julia-actions/setup-julia@v2
+      - uses: julia-actions/setup-julia@v3
         if: steps.check.outputs.has_crap == 'true'
         with:
           version: '1.12'
 
       - name: Cache Julia depot
         if: steps.check.outputs.has_crap == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.julia/packages
@@ -157,10 +157,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Cache apt archives for native SDL2, FreeType, and TrueType fonts
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/strataplots-apt-archives
           key: ${{ runner.os }}-apt-sdl2-ft-dejavu-${{ hashFiles('.github/workflows/ci.yml') }}
@@ -177,12 +177,12 @@ jobs:
             libsdl2-dev libfreetype6-dev fonts-dejavu-core gcc
           sudo chown -R "$(id -u):$(id -g)" "$HOME/.cache/strataplots-apt-archives"
 
-      - uses: julia-actions/setup-julia@v2
+      - uses: julia-actions/setup-julia@v3
         with:
           version: '1.12'
 
       - name: Cache Julia depot
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.julia/packages
