@@ -28,7 +28,8 @@ export resolve_color,
        control_panel, slider!, toggle!, button!, value, on_event!,
        emit_control_event!, drain_control_events!, poll_events!, resync_controls!, render_controls!,
        FigureSnapshot, encode_png_bytes, snapshot, savefig,
-       LivePlotHandle, step_live_figure!, run_live_figure!, stop_live_figure!, run_live_revise!
+       LivePlotHandle, step_live_figure!, run_live_figure!, stop_live_figure!, run_live_revise!,
+       FigureAppState, run_figure_app!, run_figure_headless!
 
 include("colors.jl")
 include("reference_workload.jl")
@@ -37,5 +38,6 @@ include("bridge.jl")
 include("controls.jl")
 include("snapshot.jl")
 include("live.jl")
+include("app.jl")
 
 end # module StrataPlots
