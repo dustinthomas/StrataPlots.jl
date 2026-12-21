@@ -14,14 +14,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install native SDL2, FreeType, and TrueType fonts
         run: |
           sudo apt-get update
           sudo apt-get install -y libsdl2-dev libfreetype6-dev fonts-dejavu-core gcc
 
-      - uses: julia-actions/setup-julia@v2
+      - uses: julia-actions/setup-julia@v3
         with:
           version: '1.12'
 
@@ -31,7 +31,7 @@ jobs:
         run: ./run.sh package --rebuild
 
       - name: Upload bundle artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: strataplots_signals-linux-x86_64
           path: build/dist/strataplots_signals-linux-*.tar.gz
