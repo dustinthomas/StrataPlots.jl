@@ -197,3 +197,48 @@ jobs:
         env:
           JULIA_CPU_TARGET: generic
         run: ./run.sh trim
+
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache apt archives for native SDL2, FreeType, and TrueType fonts
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/strataplots-apt-archives
+          key: ${{ runner.os }}-apt-sdl2-ft-dejavu-${{ hashFiles('.github/workflows/ci.yml') }}
+          restore-keys: |
+            ${{ runner.os }}-apt-sdl2-ft-dejavu-
+
+      - name: Install native SDL2, FreeType, and TrueType fonts
+        run: |
+          mkdir -p "$HOME/.cache/strataplots-apt-archives/partial"
+          sudo apt-get update
+          sudo apt-get install -y \
+            -o Dir::Cache::archives="$HOME/.cache/strataplots-apt-archives" \
+            -o APT::Keep-Downloaded-Packages="true" \
+            libsdl2-dev libfreetype6-dev fonts-dejavu-core gcc
+          sudo chown -R "$(id -u):$(id -g)" "$HOME/.cache/strataplots-apt-archives"
+
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12'
+
+      - name: Cache Julia depot
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.julia/packages
+            ~/.julia/artifacts
+            ~/.julia/compiled
+            ~/.julia/registries
+          key: ${{ runner.os }}-julia-1.12-${{ hashFiles('Project.toml', 'test/Project.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-julia-1.12-
+
+      - name: Build and smoke-test portable Linux bundle (no julia on PATH)
+        env:
+          JULIA_CPU_TARGET: generic
+        run: ./run.sh package

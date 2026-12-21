@@ -11,4 +11,5 @@ using InteractiveUtils: code_typed
     include("test_snapshot.jl")
     include("test_live.jl")
     include("test_app.jl")
+    include("test_packaging.jl")
 end
