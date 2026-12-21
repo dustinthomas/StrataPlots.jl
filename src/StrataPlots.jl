@@ -22,11 +22,16 @@ export resolve_color,
        ViewerStats, ViewerHost, ViewerClient,
        default_viewer_spec, create_viewer_host, attach_viewer, create_inmemory_viewer_pair,
        disconnect!, reconnect!, publish_figure!, acquire_figure_frame!,
-       mark_presented!, acknowledge_presented!, wait_presented, viewer_stats
+       mark_presented!, acknowledge_presented!, wait_presented, viewer_stats,
+       ViewerEventKind, EVT_NONE, EVT_SLIDER, EVT_TOGGLE, EVT_BUTTON, EVT_LIMITS, EVT_CURSOR, EVT_CLOSE,
+       ViewerEvent, SliderHandle, ToggleHandle, ButtonHandle, ControlPanel,
+       control_panel, slider!, toggle!, button!, value, on_event!,
+       emit_control_event!, drain_control_events!, poll_events!, resync_controls!, render_controls!
 
 include("colors.jl")
 include("reference_workload.jl")
 include("handles.jl")
 include("bridge.jl")
+include("controls.jl")
 
 end # module StrataPlots
