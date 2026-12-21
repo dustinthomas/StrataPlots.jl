@@ -7,4 +7,5 @@ using InteractiveUtils: code_typed
     include("test_reference_workload.jl")
     include("test_handles.jl")
     include("test_bridge.jl")
+    include("test_controls.jl")
 end
