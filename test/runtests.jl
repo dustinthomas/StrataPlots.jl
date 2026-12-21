@@ -8,4 +8,5 @@ using InteractiveUtils: code_typed
     include("test_handles.jl")
     include("test_bridge.jl")
     include("test_controls.jl")
+    include("test_snapshot.jl")
 end
